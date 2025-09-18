@@ -1,0 +1,4 @@
+hoi.localhost {
+    reverse_proxy hello-world:80
+    tls internal
+}

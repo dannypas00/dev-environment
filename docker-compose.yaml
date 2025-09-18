@@ -1,0 +1,33 @@
+services:
+  dnsmasq:
+    image: dockurr/dnsmasq
+    container_name: dnsmasq
+    environment:
+      DNS1: "1.0.0.1"
+      DNS2: "1.1.1.1"
+    ports:
+      - 53:53/udp
+      - 53:53/tcp
+    cap_add:
+      - NET_ADMIN
+    restart: always
+    volumes:
+      - ./dnsmasq.d:/etc/dnsmasq.d
+  caddy:
+    image: caddy:latest
+    container_name: caddy
+    depends_on:
+      - dnsmasq
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./caddy/localhost.Caddyfile:/etc/caddy/Caddyfile
+      - ./caddy/crts:/data/caddy/pki/authorities/local
+    restart: always
+  hello-world:
+    image: traefik/whoami
+    container_name: hello-world
+    depends_on:
+      - dnsmasq
+    restart: "no"
